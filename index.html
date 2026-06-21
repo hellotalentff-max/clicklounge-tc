@@ -230,8 +230,17 @@ textarea.fi{resize:vertical;min-height:60px;}
 </div>
 
 <script>
-// ⚠️ REPLACE THIS WITH YOUR TIMECOMMAND GAS URL
-const GAS_URL = 'https://script.google.com/macros/s/AKfycbyOzT2HM9Zj50xE_g2IsbzsJJDj4eyeWlbD6JnSDnR1-xG3danOi1Of70T0lJfKe7bx6A/exec';
+// GAS URL is configured via URL parameter (?gas=...) on first visit, then saved locally.
+// To update: visit the form URL with ?gas=NEW_URL once.
+const DEFAULT_GAS_URL = 'PASTE_YOUR_GAS_URL_HERE';
+const urlParams = new URLSearchParams(window.location.search);
+const gasFromUrl = urlParams.get('gas') || urlParams.get('g');
+if (gasFromUrl) {
+  localStorage.setItem('tc_signup_gas', gasFromUrl);
+  // Clean up the URL so the gas param doesn't show
+  history.replaceState({}, '', window.location.pathname);
+}
+const GAS_URL = localStorage.getItem('tc_signup_gas') || (DEFAULT_GAS_URL.startsWith('http') ? DEFAULT_GAS_URL : '');
 
 async function gas(action, payload){
   if(!GAS_URL) throw new Error('Form is not configured yet. Contact HR.');
