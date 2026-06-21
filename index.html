@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Employment Application — Click Lounge Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--teal:#51897d;--dark:#2f4f4f;--slate:#1e3333;--gold:#d79068;--cream:#f5f0e8;--white:#fff;--light:#f4f7f6;--light2:#e8edee;--border:#dce3e1;--muted:#6b8c8c;--danger:#c0544a;--success:#3a7d5c;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Poppins',Arial,sans-serif;background:linear-gradient(135deg,var(--slate),var(--dark));color:var(--slate);min-height:100vh;padding:24px 16px;}
+.container{max-width:780px;margin:0 auto;background:var(--white);border-radius:18px;overflow:hidden;box-shadow:0 14px 60px rgba(0,0,0,.25);}
+
+/* Header */
+.header{background:linear-gradient(135deg,var(--dark),var(--slate));padding:36px 30px;text-align:center;color:var(--cream);position:relative;}
+.brand{color:var(--gold);font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;}
+.title{font-size:26px;font-weight:800;margin-bottom:6px;}
+.subtitle{font-size:13px;color:rgba(245,240,232,.5);}
+
+/* Form sections */
+.body{padding:30px 26px;}
+.section{margin-bottom:30px;}
+.section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--teal);margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--light2);display:flex;align-items:center;gap:8px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid-full{grid-column:1/-1;}
+.fg{display:flex;flex-direction:column;}
+.fl{font-size:11px;font-weight:600;color:var(--slate);margin-bottom:6px;}
+.fl .req{color:var(--danger);font-weight:700;}
+.fi{padding:10px 14px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;font-family:inherit;outline:none;background:var(--white);transition:border-color .15s;}
+.fi:focus{border-color:var(--teal);}
+textarea.fi{resize:vertical;min-height:60px;}
+.hint{font-size:10px;color:var(--muted);margin-top:4px;font-style:italic;}
+
+/* Submit area */
+.submit-area{background:var(--light);margin:0 -26px -30px;padding:24px 26px;border-top:2px solid var(--light2);}
+.submit-btn{width:100%;padding:16px;background:var(--teal);color:var(--cream);border:none;border-radius:12px;font-size:14px;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:all .15s;font-family:inherit;}
+.submit-btn:hover:not(:disabled){background:var(--dark);}
+.submit-btn:disabled{opacity:.5;cursor:not-allowed;}
+.privacy-note{font-size:10px;color:var(--muted);margin-top:10px;text-align:center;line-height:1.5;}
+
+/* Success state */
+.success-state{display:none;text-align:center;padding:50px 20px;}
+.success-state.show{display:block;}
+.success-icon{font-size:60px;margin-bottom:14px;}
+.success-title{font-size:22px;font-weight:800;color:var(--success);margin-bottom:10px;}
+.success-msg{font-size:13px;color:var(--muted);line-height:1.7;max-width:380px;margin:0 auto;}
+
+/* Error banner */
+.error-banner{background:rgba(192,84,74,.08);border:1.5px solid rgba(192,84,74,.2);color:var(--danger);padding:11px 14px;border-radius:9px;font-size:12px;margin-bottom:16px;display:none;}
+.error-banner.show{display:block;}
+
+@media(max-width:560px){
+  .grid{grid-template-columns:1fr;}
+  .header{padding:30px 20px;}
+  .title{font-size:22px;}
+  .body{padding:24px 18px;}
+  .submit-area{margin:0 -18px -24px;padding:20px 18px;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="brand">⭐ Click Lounge Studio</div>
+    <div class="title">Employment Application</div>
+    <div class="subtitle">Join our creative team — fill out the form below</div>
+  </div>
+
+  <div class="body" id="form-body">
+    <div class="error-banner" id="error-banner"></div>
+
+    <!-- Personal Info -->
+    <div class="section">
+      <div class="section-title">👤 Personal Information</div>
+      <div class="grid">
+        <div class="fg grid-full"><label class="fl">Full Name <span class="req">*</span></label>
+          <input class="fi" id="f-name" placeholder="e.g. Juan Miguel dela Cruz" required>
+          <span class="hint">Use the same name on your government ID.</span>
+        </div>
+        <div class="fg"><label class="fl">Email Address <span class="req">*</span></label>
+          <input class="fi" id="f-email" type="email" placeholder="your.email@example.com" required>
+        </div>
+        <div class="fg"><label class="fl">Mobile Number <span class="req">*</span></label>
+          <input class="fi" id="f-phone" type="tel" placeholder="0917 xxx xxxx" required>
+        </div>
+        <div class="fg"><label class="fl">Date of Birth</label>
+          <input class="fi" id="f-birthday" type="date">
+        </div>
+        <div class="fg"><label class="fl">Position Applying For</label>
+          <select class="fi" id="f-role">
+            <option value="">— select —</option>
+            <option>Photographer</option>
+            <option>Videographer</option>
+            <option>Photo Editor</option>
+            <option>Video Editor</option>
+            <option>Studio Manager</option>
+            <option>Receptionist / Front Desk</option>
+            <option>Make-up Artist</option>
+            <option>Hair Stylist</option>
+            <option>Assistant Photographer</option>
+            <option>Marketing</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="fg grid-full"><label class="fl">Complete Home Address</label>
+          <textarea class="fi" id="f-address" rows="2" placeholder="House #, street, barangay, city, province"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Employment Details -->
+    <div class="section">
+      <div class="section-title">💼 Employment Preferences</div>
+      <div class="grid">
+        <div class="fg"><label class="fl">Employment Type</label>
+          <select class="fi" id="f-type">
+            <option value="full-time">Full-time</option>
+            <option value="part-time">Part-time</option>
+            <option value="on-call">On-call</option>
+            <option value="contractor">Contractor / Freelance</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">Preferred Shift</label>
+          <select class="fi" id="f-shift">
+            <option value="flexible">Flexible</option>
+            <option value="fixed">Fixed Schedule</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">Available Start Time</label>
+          <input class="fi" id="f-shift-start" type="time">
+        </div>
+        <div class="fg"><label class="fl">Available End Time</label>
+          <input class="fi" id="f-shift-end" type="time">
+        </div>
+      </div>
+    </div>
+
+    <!-- Emergency Contact -->
+    <div class="section">
+      <div class="section-title">🚨 Emergency Contact</div>
+      <div class="grid">
+        <div class="fg"><label class="fl">Contact Name</label>
+          <input class="fi" id="f-emergency-name" placeholder="Full name">
+        </div>
+        <div class="fg"><label class="fl">Contact Phone</label>
+          <input class="fi" id="f-emergency-phone" type="tel" placeholder="0917 xxx xxxx">
+        </div>
+        <div class="fg"><label class="fl">Relationship</label>
+          <input class="fi" id="f-emergency-rel" placeholder="e.g. Mother, Spouse, Sibling">
+        </div>
+      </div>
+    </div>
+
+    <!-- Government IDs -->
+    <div class="section">
+      <div class="section-title">🏛 Government IDs (Optional — can be filled later)</div>
+      <div class="grid">
+        <div class="fg"><label class="fl">SSS Number</label>
+          <input class="fi" id="f-sss" placeholder="00-0000000-0">
+        </div>
+        <div class="fg"><label class="fl">PhilHealth Number</label>
+          <input class="fi" id="f-philhealth" placeholder="00-000000000-0">
+        </div>
+        <div class="fg"><label class="fl">Pag-IBIG Number</label>
+          <input class="fi" id="f-pagibig" placeholder="0000-0000-0000">
+        </div>
+        <div class="fg"><label class="fl">TIN Number</label>
+          <input class="fi" id="f-tin" placeholder="000-000-000-000">
+        </div>
+      </div>
+    </div>
+
+    <!-- Bank Info -->
+    <div class="section">
+      <div class="section-title">💳 Payroll Account (Optional — for salary deposit)</div>
+      <div class="grid">
+        <div class="fg"><label class="fl">Bank / E-wallet</label>
+          <input class="fi" id="f-bank-name" placeholder="e.g. BPI, BDO, GCash, Maya">
+        </div>
+        <div class="fg"><label class="fl">Account Number</label>
+          <input class="fi" id="f-bank-account" placeholder="Account / GCash number">
+        </div>
+      </div>
+    </div>
+
+    <!-- Documents -->
+    <div class="section">
+      <div class="section-title">📎 Supporting Documents</div>
+      <div class="grid">
+        <div class="fg grid-full"><label class="fl">Resume / CV Link</label>
+          <input class="fi" id="f-resume" placeholder="https://drive.google.com/...">
+          <span class="hint">Upload to Google Drive and paste a shareable link.</span>
+        </div>
+        <div class="fg grid-full"><label class="fl">Profile Photo Link</label>
+          <input class="fi" id="f-photo" placeholder="https://drive.google.com/...">
+          <span class="hint">Recent 1×1 or 2×2 photo for HR records.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes -->
+    <div class="section">
+      <div class="section-title">📝 Anything Else?</div>
+      <div class="fg">
+        <label class="fl">Tell us about yourself or anything we should know</label>
+        <textarea class="fi" id="f-notes" rows="3" placeholder="Experience, special skills, availability constraints, portfolio links, etc."></textarea>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="submit-area">
+      <button class="submit-btn" id="submit-btn" onclick="submitForm()">📩 Submit Application</button>
+      <div class="privacy-note">
+        By submitting, you confirm the information is accurate and agree to be contacted regarding your application. Your data is stored securely and used only for employment evaluation.
+      </div>
+    </div>
+  </div>
+
+  <!-- Success state -->
+  <div class="success-state" id="success-state">
+    <div class="success-icon">✅</div>
+    <div class="success-title">Application Received!</div>
+    <div class="success-msg">
+      Thank you for your interest in joining Click Lounge Studio.<br><br>
+      Our HR team will review your application and contact you within 2-3 business days regarding next steps.
+    </div>
+  </div>
+</div>
+
+<script>
+// ⚠️ REPLACE THIS WITH YOUR TIMECOMMAND GAS URL
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbyOzT2HM9Zj50xE_g2IsbzsJJDj4eyeWlbD6JnSDnR1-xG3danOi1Of70T0lJfKe7bx6A/exec';
+
+async function gas(action, payload){
+  if(!GAS_URL) throw new Error('Form is not configured yet. Contact HR.');
+  const b = btoa(unescape(encodeURIComponent(JSON.stringify({action, payload: payload||{}}))));
+  let u = GAS_URL + '?d=' + encodeURIComponent(b) + '&action=' + encodeURIComponent(action);
+  // Add critical fields as URL params for redundancy
+  if(payload){
+    if(payload.name)  u += '&name='  + encodeURIComponent(payload.name);
+    if(payload.email) u += '&email=' + encodeURIComponent(payload.email);
+    if(payload.phone) u += '&phone=' + encodeURIComponent(payload.phone);
+  }
+  return new Promise((res, rej) => {
+    const cb  = '_cb' + Date.now() + Math.random().toString(36).slice(2);
+    const sid = cb + '_s';
+    const tm = setTimeout(() => {
+      delete window[cb];
+      const el = document.getElementById(sid); if(el) el.remove();
+      rej(new Error('Request timed out — please try again.'));
+    }, 25000);
+    window[cb] = d => {
+      clearTimeout(tm); delete window[cb];
+      const el = document.getElementById(sid); if(el) el.remove();
+      res(d);
+    };
+    const s = document.createElement('script');
+    s.id = sid;
+    s.src = u + '&callback=' + cb;
+    s.onerror = () => {
+      clearTimeout(tm); delete window[cb]; s.remove();
+      rej(new Error('Could not reach server. Check your internet connection.'));
+    };
+    document.body.appendChild(s);
+  });
+}
+
+function showError(msg){
+  const el = document.getElementById('error-banner');
+  el.textContent = '⚠ ' + msg;
+  el.classList.add('show');
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+  setTimeout(() => el.classList.remove('show'), 8000);
+}
+
+async function submitForm(){
+  const name  = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+
+  if(!name)  { showError('Please enter your full name.'); return; }
+  if(!email) { showError('Please enter your email address.'); return; }
+  if(!email.includes('@')) { showError('Please enter a valid email address.'); return; }
+  if(!phone) { showError('Please enter your mobile number.'); return; }
+
+  const payload = {
+    name, email, phone,
+    birthday: document.getElementById('f-birthday').value,
+    role:     document.getElementById('f-role').value,
+    address:  document.getElementById('f-address').value.trim(),
+    type:     document.getElementById('f-type').value,
+    shiftType: document.getElementById('f-shift').value,
+    shiftStart: document.getElementById('f-shift-start').value,
+    shiftEnd:   document.getElementById('f-shift-end').value,
+    emergencyContact: document.getElementById('f-emergency-name').value.trim(),
+    emergencyPhone:   document.getElementById('f-emergency-phone').value.trim(),
+    emergencyRelationship: document.getElementById('f-emergency-rel').value.trim(),
+    sss:        document.getElementById('f-sss').value.trim(),
+    philhealth: document.getElementById('f-philhealth').value.trim(),
+    pagibig:    document.getElementById('f-pagibig').value.trim(),
+    tin:        document.getElementById('f-tin').value.trim(),
+    bankName:    document.getElementById('f-bank-name').value.trim(),
+    bankAccount: document.getElementById('f-bank-account').value.trim(),
+    resumeUrl: document.getElementById('f-resume').value.trim(),
+    photoUrl:  document.getElementById('f-photo').value.trim(),
+    applicantNotes: document.getElementById('f-notes').value.trim()
+  };
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.textContent = '📤 Submitting…';
+
+  try{
+    const r = await gas('publicSignup', payload);
+    if(!r.ok) throw new Error(r.error || 'Submission failed');
+    // Show success state
+    document.getElementById('form-body').style.display = 'none';
+    document.getElementById('success-state').classList.add('show');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }catch(e){
+    showError(e.message);
+    btn.disabled = false;
+    btn.textContent = '📩 Submit Application';
+  }
+}
+</script>
+</body>
+</html>
