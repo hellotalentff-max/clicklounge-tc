@@ -333,6 +333,11 @@ button:disabled{opacity:.5;cursor:default;}
           <div class="fg"><label class="fl">Employee</label>
             <select class="fi" id="r-emp"><option value="">All Employees</option></select>
           </div>
+          <div class="fg"><label class="fl">Pay Period</label>
+            <select class="fi" id="r-period" onchange="applyPayPeriod()">
+              <option value="custom">Custom range…</option>
+            </select>
+          </div>
           <div class="fg"><label class="fl">Date From</label><input class="fi" type="date" id="r-from"></div>
           <div class="fg"><label class="fl">Date To</label><input class="fi" type="date" id="r-to"></div>
           <div class="fg"><label class="fl">Report Type</label>
@@ -832,7 +837,13 @@ async function adminLogin(){
       // If GAS URL is set, try to load real data in the background
       if(GAS_URL){
         gas('getAdminData', {adminPin:pin}).then(function(r){
-          if(r && r.ok){ ADMIN_DATA = r; renderAdminDash(); }
+          if(r && r.ok){
+            ADMIN_DATA = r;
+            renderAdminDash();
+            autoApproveEligibleOT().then(function(changed){
+              if(changed) refreshAdminData();
+            });
+          }
         }).catch(function(){});
       }
       return;
@@ -1067,6 +1078,32 @@ function aTab(id){
   });
   if(id === 'logs') renderLogsList();
   if(id === 'applicants') renderApplicants();
+  if(id === 'reports') populatePayPeriods();
+}
+
+function populatePayPeriods(){
+  var sel = document.getElementById('r-period');
+  if(!sel || sel.dataset.filled) return; // only build the list once per page load
+  sel.dataset.filled = '1';
+  var periods = ppGeneratePeriods(2, 2);
+  var opts = '<option value="custom">Custom range…</option>';
+  periods.forEach(function(p, i){
+    opts += '<option value="'+i+'" data-from="'+p.from+'" data-to="'+p.to+'"'+(p.isCurrent?' selected':'')+'>'+
+      (p.isCurrent?'⭐ ':'')+p.label+'</option>';
+  });
+  sel.innerHTML = opts;
+  window._ppPeriods = periods;
+  applyPayPeriod();
+}
+
+function applyPayPeriod(){
+  var sel = document.getElementById('r-period');
+  var idx = sel.value;
+  if(idx==='custom') return; // leave From/To as whatever the user has set manually
+  var p = window._ppPeriods[parseInt(idx)];
+  if(!p) return;
+  document.getElementById('r-from').value = p.from;
+  document.getElementById('r-to').value = p.to;
 }
 
 function renderAdminDash(){
@@ -1148,6 +1185,22 @@ function renderLeaveList(){
     }).join('')+'</tbody></table>';
 }
 
+// Modest overtime doesn't need a manual sign-off — anything above this
+// threshold still shows up in Pending OT for an admin to approve/deny.
+var OT_AUTO_APPROVE_MAX_HRS = 1.5;
+async function autoApproveEligibleOT(){
+  var eligible = (ADMIN_DATA.pendingOT||[]).filter(function(l){
+    var h = parseFloat(l.otHrs||0);
+    return h > 0 && h <= OT_AUTO_APPROVE_MAX_HRS;
+  });
+  if(!eligible.length) return false;
+  for(var i=0; i<eligible.length; i++){
+    try{ await gas('approveOT', {adminPin:ADMIN_PIN_STORED, logId:eligible[i].id}); }
+    catch(e){ console.error('Auto-approve OT failed for', eligible[i].id, e); }
+  }
+  return true;
+}
+
 async function approveOT(id){
   if(!confirm('Approve OT for this log?')) return;
   showToast('Approving…');
@@ -1196,7 +1249,15 @@ async function refreshAdminData(){
   if(!GAS_URL){ renderAdminDash(); return; }
   try{
     var r = await gas('getAdminData',{adminPin:ADMIN_PIN_STORED});
-    if(r.ok){ ADMIN_DATA=r; renderAdminDash(); }
+    if(r.ok){
+      ADMIN_DATA=r;
+      var changed = await autoApproveEligibleOT();
+      if(changed){
+        var r2 = await gas('getAdminData',{adminPin:ADMIN_PIN_STORED});
+        if(r2.ok) ADMIN_DATA = r2;
+      }
+      renderAdminDash();
+    }
   }catch(e){ showToast('⚠ Refresh failed: '+e.message); }
 }
 
@@ -2043,6 +2104,60 @@ async function saveBonusModal(){
 //  UTILS
 // ════════════════════════════════════════
 function todayPHT(){ return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Manila'}); }
+
+// ════════════════════════════════════════
+//  PAY PERIOD SCHEDULE — fixed semi-monthly cutoffs, paid on the 15th and 30th.
+//  A 31st (when a month has one) has no payday of its own on the fixed 15/30
+//  schedule, so it's folded forward into the START of the following 1–15
+//  period rather than being dropped or attached to the 16–30 period.
+// ════════════════════════════════════════
+var PP_MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function ppLastDayOfMonth(year, month1based){ return new Date(year, month1based, 0).getDate(); }
+function ppDateStr(year, month1based, day){ return year+'-'+String(month1based).padStart(2,'0')+'-'+String(day).padStart(2,'0'); }
+
+// half: 1 = pays on the 15th (covers 1–15, plus a folded-in 31st from the previous month)
+//       2 = pays on the 30th (covers 16–30, or 16–end for short months like Feb)
+function getPayPeriod(year, month1based, half){
+  if(half===1){
+    var prevMonth = month1based-1, prevYear = year;
+    if(prevMonth===0){ prevMonth=12; prevYear=year-1; }
+    var prevLastDay = ppLastDayOfMonth(prevYear, prevMonth);
+    var from = prevLastDay===31 ? ppDateStr(prevYear, prevMonth, 31) : ppDateStr(year, month1based, 1);
+    var to = ppDateStr(year, month1based, 15);
+    return { from:from, to:to, payDate:to,
+      label: PP_MONTH_NAMES[month1based-1]+' 1–15, '+year+(prevLastDay===31?' (incl. '+PP_MONTH_NAMES[prevMonth-1]+' 31)':'')+' · pay '+PP_MONTH_NAMES[month1based-1]+' 15' };
+  } else {
+    var lastDay = ppLastDayOfMonth(year, month1based);
+    var cutoffDay = Math.min(lastDay, 30);
+    var from = ppDateStr(year, month1based, 16);
+    var to = ppDateStr(year, month1based, cutoffDay);
+    return { from:from, to:to, payDate:to,
+      label: PP_MONTH_NAMES[month1based-1]+' 16–'+cutoffDay+', '+year+' · pay '+PP_MONTH_NAMES[month1based-1]+' '+cutoffDay };
+  }
+}
+
+// Builds a chronological list of pay periods spanning `monthsBack` to `monthsFwd`
+// months around today, and flags which one today actually falls in.
+function ppGeneratePeriods(monthsBack, monthsFwd){
+  var today = todayPHT();
+  var baseYear = parseInt(today.slice(0,4));
+  var baseMonth = parseInt(today.slice(5,7));
+  var periods = [];
+  for(var offset=-monthsBack; offset<=monthsFwd; offset++){
+    var d = new Date(baseYear, baseMonth-1+offset, 1);
+    var y = d.getFullYear(), m = d.getMonth()+1;
+    [1,2].forEach(function(half){
+      var p = getPayPeriod(y, m, half);
+      p.isCurrent = (today>=p.from && today<=p.to);
+      periods.push(p);
+    });
+  }
+  // A day-31 rolls into next month's period-1 "from" date, which can make that
+  // period's from < the previous period's to when sorted purely by (y,m,half) —
+  // sort by actual from/to instead so the list always reads chronologically.
+  periods.sort(function(a,b){ return a.from.localeCompare(b.from); });
+  return periods;
+}
 function resetTracker(){
   if(!confirm('Reset all saved settings (GAS URL, admin PIN)? You will need to re-enter them.')) return;
   localStorage.removeItem('tc_gas_url');
